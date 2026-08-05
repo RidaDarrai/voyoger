@@ -37,3 +37,11 @@ def canonical(url):
     if host in ("vm.tiktok.com", "vt.tiktok.com") and len(parts.path) > 1:
         return f"https://{host}{parts.path}"
     return None
+
+
+def find(text):
+    """The first supported link in shared text; apps often add words around it."""
+    for match in URL.findall(text or ""):
+        if link := canonical(match.rstrip(".,)!")):
+            return link
+    return None
