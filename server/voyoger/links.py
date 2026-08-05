@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 URL = re.compile(r"https?://[^\s<>\"']+")
 INSTAGRAM = re.compile(r"^/(?:[\w.]+/)?(reels?|p|tv)/([\w-]+)/?$")
+TIKTOK = re.compile(r"^/@[\w.-]+/(?:video|photo)/(\d+)/?$")
 
 
 def _parts(url):
@@ -31,4 +32,8 @@ def canonical(url):
     if host == "instagram.com" and (m := INSTAGRAM.match(parts.path)):
         kind = "reel" if m[1].startswith("reel") else "p"
         return f"https://www.instagram.com/{kind}/{m[2]}"
+    if host in ("tiktok.com", "m.tiktok.com") and TIKTOK.match(parts.path):
+        return f"https://www.tiktok.com{parts.path.rstrip('/')}"
+    if host in ("vm.tiktok.com", "vt.tiktok.com") and len(parts.path) > 1:
+        return f"https://{host}{parts.path}"
     return None
