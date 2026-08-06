@@ -63,3 +63,25 @@ def order(places):
                 if _length(other) < _length(best) - 0.01:
                     best, improved = other, True
     return best
+
+
+def plan(places, days):
+    """`days` ordered lists of places. Crowded days hand their outliers to the next one."""
+    groups = group(places, days)
+    groups += [[] for _ in range(days - len(groups))]
+    limit = max(PER_DAY, -(-len(places) // days))
+    for crowded in groups:
+        while len(crowded) > limit:
+            open_days = [g for g in groups if len(g) < limit]
+            middle = centre(map(_at, crowded))
+
+            def cost(place, day):
+                target = centre(map(_at, day)) if day else middle
+                return distance_m(_at(place), target)
+
+            place, day = min(
+                ((p, d) for p in crowded for d in open_days), key=lambda pair: cost(*pair)
+            )
+            crowded.remove(place)
+            day.append(place)
+    return [order(g) for g in groups]
