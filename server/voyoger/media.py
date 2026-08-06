@@ -56,3 +56,14 @@ def frames(video, seconds):
         (round(i * step), base64.b64encode(path.read_bytes()).decode())
         for i, path in enumerate(sorted(folder.glob("frame*.jpg")))
     ]
+
+
+def speech(video):
+    """What is said, as (second, text). Needs the optional `speech` extra."""
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        return []
+    model = WhisperModel("small", compute_type="int8")
+    segments, _ = model.transcribe(str(video), vad_filter=True)
+    return [(int(s.start), s.text.strip()) for s in segments]
