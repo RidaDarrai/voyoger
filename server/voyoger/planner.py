@@ -1,39 +1,33 @@
 """Split places into days so that nearby ones share a day."""
 
-from .geo import centre, distance_m
+from itertools import combinations
 
-PER_DAY = 6
+from .geo import distance_m
 
 
 def _at(place):
     return place["lat"], place["lng"]
 
 
-def _spread(places, count):
-    """Starting points as far from each other as possible."""
-    middle = centre(map(_at, places))
-    seeds = [max(places, key=lambda p: distance_m(_at(p), middle))]
-    while len(seeds) < count:
-        seeds.append(max(places, key=lambda p: min(distance_m(_at(p), _at(s)) for s in seeds)))
-    return [_at(s) for s in seeds]
+def _apart(group, other):
+    """Average distance between two groups."""
+    return sum(distance_m(_at(a), _at(b)) for a in group for b in other) / len(group) / len(other)
 
 
 def group(places, days):
-    """Up to `days` groups of nearby places."""
-    if not places:
-        return []
-    centres = _spread(places, min(days, len(places)))
-    groups = []
-    for _ in range(20):
-        groups = [[] for _ in centres]
-        for place in places:
-            near = min(range(len(centres)), key=lambda i: distance_m(_at(place), centres[i]))
-            groups[near].append(place)
-        moved = [centre(map(_at, g)) if g else c for g, c in zip(groups, centres)]
-        if moved == centres:
-            break
-        centres = moved
-    return [g for g in groups if g]
+    """At most `days` groups, made by joining the closest ones first.
+
+    No day takes more than one and a half times its fair share, otherwise one busy
+    neighbourhood swallows the next while a spread-out one is split over two days.
+    """
+    groups = [[p] for p in places]
+    limit = max(-(-len(places) // days), int(1.5 * len(places) / days))
+    while len(groups) > days:
+        pairs = list(combinations(groups, 2))
+        fitting = [(a, b) for a, b in pairs if len(a) + len(b) <= limit]
+        a, b = min(fitting or pairs, key=lambda pair: _apart(*pair))
+        groups = [g for g in groups if g is not a and g is not b] + [a + b]
+    return groups
 
 
 def _length(route):
@@ -66,22 +60,6 @@ def order(places):
 
 
 def plan(places, days):
-    """`days` ordered lists of places. Crowded days hand their outliers to the next one."""
-    groups = group(places, days)
-    groups += [[] for _ in range(days - len(groups))]
-    limit = max(PER_DAY, -(-len(places) // days))
-    for crowded in groups:
-        while len(crowded) > limit:
-            open_days = [g for g in groups if len(g) < limit]
-            middle = centre(map(_at, crowded))
-
-            def cost(place, day):
-                target = centre(map(_at, day)) if day else middle
-                return distance_m(_at(place), target)
-
-            place, day = min(
-                ((p, d) for p in crowded for d in open_days), key=lambda pair: cost(*pair)
-            )
-            crowded.remove(place)
-            day.append(place)
-    return [order(g) for g in groups]
+    """`days` ordered lists of places; the last ones are empty when places run out."""
+    groups = sorted(group(places, days), key=len, reverse=True)
+    return [order(g) for g in groups] + [[] for _ in range(days - len(groups))]

@@ -38,7 +38,7 @@ def test_plan_caps_a_crowded_day():
     far = [{"id": 99, "lat": 38.8, "lng": -9.3}]
     days = plan(crowd + far, 2)
     assert sum(map(len, days)) == 10
-    assert max(map(len, days)) <= 6
+    assert max(map(len, days)) <= 7
 
 
 def test_plan_keeps_every_place_when_there_are_too_many():
