@@ -18,8 +18,8 @@ def readable(raw):
             continue
         rule = re.sub(r"\bMo-Su\b", "Every day", rule)
         rule = re.sub(r"\b(Mo|Tu|We|Th|Fr|Sa|Su)\b", lambda m: DAYS[m[1]], rule)
-        rule = re.sub(r"(?<=\w)-(?=\w)", " to ", rule)
         rule = re.sub(r"(?<=[a-z]) (?=\d)", ", ", rule)
+        rule = re.sub(r"(?<=\w)-(?=\w)", " to ", rule)
         rule = re.sub(r",(?=\S)", ", ", rule)
         lines.append(re.sub(r"\b(off|closed)\b", "closed", rule))
     return "\n".join(lines) or None
