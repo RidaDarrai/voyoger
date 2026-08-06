@@ -39,3 +39,20 @@ def fetch(url, folder):
         "seconds": info.get("duration") or 0,
         "file": files[0] if files else None,
     }
+
+
+def frames(video, seconds):
+    """Evenly spaced stills as (second, base64 JPEG), for reading on-screen text."""
+    if not shutil.which("ffmpeg"):
+        return []
+    step = max(1, (seconds or FRAMES) / FRAMES)
+    folder = Path(video).parent
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"fps=1/{step},scale=-2:720",
+         "-frames:v", str(FRAMES), "-q:v", "5", str(folder / "frame%02d.jpg")],
+        check=False, timeout=120, stdin=subprocess.DEVNULL,
+    )
+    return [
+        (round(i * step), base64.b64encode(path.read_bytes()).decode())
+        for i, path in enumerate(sorted(folder.glob("frame*.jpg")))
+    ]
