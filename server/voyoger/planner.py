@@ -1,6 +1,6 @@
 """Split places into days so that nearby ones share a day."""
 
-from itertools import combinations
+from itertools import combinations, pairwise
 
 from .geo import distance_m
 
@@ -31,7 +31,7 @@ def group(places, days):
 
 
 def _length(route):
-    return sum(distance_m(_at(a), _at(b)) for a, b in zip(route, route[1:]))
+    return sum(distance_m(_at(a), _at(b)) for a, b in pairwise(route))
 
 
 def order(places):
