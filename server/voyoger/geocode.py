@@ -46,3 +46,25 @@ def _result(row):
         "type": row.get("type"),
         "hours": tags.get("opening_hours"),
     }
+
+
+def destinations(query, limit=6):
+    """Cities, regions and countries for the trip search box."""
+    rows = _search(query, limit * 2, featureType="settlement") or _search(query, limit)
+    seen, found = set(), []
+    for place in map(_result, rows):
+        key = place["name"], place["country"]
+        if key not in seen:
+            seen.add(key)
+            found.append(place)
+    return found[:limit]
+
+
+def places(query, near=None, limit=6):
+    """Places matching a name or address, preferring ones around `near`."""
+    params = {}
+    if near:
+        lat, lng = near
+        params = {"viewbox": f"{lng - 0.4},{lat + 0.3},{lng + 0.4},{lat - 0.3}", "bounded": 1}
+    rows = _search(query, limit, **params)
+    return [_result(row) for row in rows]
