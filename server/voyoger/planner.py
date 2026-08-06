@@ -34,3 +34,32 @@ def group(places, days):
             break
         centres = moved
     return [g for g in groups if g]
+
+
+def _length(route):
+    return sum(distance_m(_at(a), _at(b)) for a, b in zip(route, route[1:]))
+
+
+def order(places):
+    """A short walking order: nearest next, then undo any crossings."""
+    if len(places) < 3:
+        return list(places)
+    best = None
+    for start in places:
+        rest = [p for p in places if p is not start]
+        route = [start]
+        while rest:
+            following = min(rest, key=lambda p: distance_m(_at(route[-1]), _at(p)))
+            rest.remove(following)
+            route.append(following)
+        if best is None or _length(route) < _length(best):
+            best = route
+    improved = True
+    while improved:
+        improved = False
+        for i in range(len(best) - 1):
+            for j in range(i + 2, len(best) + 1):
+                other = best[:i] + best[i:j][::-1] + best[j:]
+                if _length(other) < _length(best) - 0.01:
+                    best, improved = other, True
+    return best
