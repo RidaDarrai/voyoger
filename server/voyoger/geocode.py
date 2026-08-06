@@ -1,4 +1,4 @@
-"""Find places by name with OpenStreetMap's Nominatim."""
+"""Find places by name in OpenStreetMap, with Nominatim and Photon."""
 
 import threading
 import time
@@ -6,6 +6,8 @@ import time
 from .web import get_json
 
 SEARCH = "https://nominatim.openstreetmap.org/search"
+SUGGEST = "https://photon.komoot.io/api/"
+SIZES = ("country", "state", "city", "town")
 AREA_KEYS = ("neighbourhood", "quarter", "suburb", "city_district", "village")
 CITY_KEYS = ("city", "town", "village", "municipality", "county")
 
@@ -49,15 +51,23 @@ def _result(row):
 
 
 def destinations(query, limit=6):
-    """Cities, regions and countries for the trip search box."""
-    rows = _search(query, limit * 2, featureType="settlement") or _search(query, limit)
-    seen, found = set(), []
-    for place in map(_result, rows):
-        key = place["name"], place["country"]
-        if key not in seen:
-            seen.add(key)
-            found.append(place)
-    return found[:limit]
+    """Suggestions while typing. Nominatim only matches whole words, Photon matches prefixes."""
+    data = get_json(
+        SUGGEST, tries=1, q=query, limit=20, lang="en", layer=["city", "state", "country"]
+    )
+    found = {}
+    for feature in (data or {}).get("features", []):
+        info = feature["properties"]
+        lng, lat = feature["geometry"]["coordinates"]
+        place = {
+            "name": info.get("name"), "country": info.get("country"), "lat": lat, "lng": lng,
+            "region": info.get("state") or info.get("county"),
+        }
+        size = SIZES.index(info["osm_value"]) if info.get("osm_value") in SIZES else len(SIZES)
+        if place["name"]:
+            found.setdefault((place["name"], place["country"]), (size, place))
+    # sorted() is stable, so Photon's own order breaks ties
+    return [place for _, place in sorted(found.values(), key=lambda item: item[0])][:limit]
 
 
 def places(query, near=None, limit=6):
