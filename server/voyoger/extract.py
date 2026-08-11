@@ -100,3 +100,24 @@ def ask(schema, system, content):
     if reply.stop_reason != "end_turn" or reply.parsed_output is None:
         raise ExtractError("Reading the video didn't work. Try again.")
     return reply.parsed_output
+
+
+def _squash(text):
+    return " ".join(text.lower().split())
+
+
+def backed_up(place, caption, speech):
+    """Whether the quoted words really are in the caption or speech."""
+    if place.where == "screen":
+        return True  # there is no text to compare a frame with
+    text = caption if place.where == "caption" else " ".join(t for _, t in speech)
+    return bool(place.quote.strip()) and _squash(place.quote) in _squash(text)
+
+
+def read_video(caption, speech=(), frames=()):
+    """The places in a video; mentions that cannot be backed up are marked unsure."""
+    found = ask(Found, RULES, _content(caption, speech, frames))
+    for place in found.places:
+        if not backed_up(place, caption, speech):
+            place.sure = False
+    return found
