@@ -1,6 +1,12 @@
-"""Freely licensed photos from Wikimedia Commons, always with their credit."""
+"""Freely licensed photos from Wikimedia Commons, always with their credit.
+
+Wikimedia only serves apps that name themselves and give a contact address, so this
+stays off until USER_AGENT is set, for example "my-trips/1.0 (me@example.com)".
+See https://w.wiki/4wJS.
+"""
 
 import html
+import os
 import re
 
 from .web import get_json
@@ -15,6 +21,8 @@ def _text(meta, key):
 
 def photo(query):
     """The best match as {url, author, license, page}, or None."""
+    if not os.environ.get("USER_AGENT"):
+        return None
     data = get_json(
         API, action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=5,
         gsrsearch=f"{query} filetype:bitmap", prop="imageinfo", iiprop="url|extmetadata",
