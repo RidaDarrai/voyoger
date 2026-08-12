@@ -48,3 +48,23 @@ def add(con, place, saved=True):
         return known["id"]
     values = {k: place[k] for k in COLUMNS if place.get(k) is not None}
     return db.insert(con, "places", saved=int(saved), **values)
+
+
+def describe(result):
+    """A map search result in the shape we store."""
+    return {
+        **{k: result[k] for k in ("name", "lat", "lng", "area", "city", "country", "address")},
+        "kind": OSM_KINDS.get(result["type"], "Landmark"),
+        "hours": readable(result["hours"]),
+    }
+
+
+def search(query, near=None):
+    return [describe(r) for r in geocode.places(query, near)]
+
+
+def with_photo(place):
+    if place.get("photos"):
+        return place
+    found = commons.photo(" ".join(filter(None, (place["name"], place.get("city")))))
+    return {**place, "photos": [found] if found else []}
