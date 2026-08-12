@@ -115,3 +115,33 @@ def add_to_day(id_, place_id, day):
             " WHERE trip_id = ? AND day = ?",
             (id_, place_id, day, id_, day),
         )
+
+
+def rearrange(id_, days):
+    """Save an edited trip: lists of place ids, one per day. Only stops of this trip count."""
+    with db.connect() as con:
+        ours = {r["id"] for r in _rows(con, id_)}
+        kept = [[p for p in dict.fromkeys(day) if p in ours] for day in days]
+        seen = set()
+        for day in kept:
+            day[:] = [p for p in day if p not in seen]
+            seen.update(day)
+        _write(con, id_, kept)
+        db.update(con, "trips", id_, days=len(days))
+
+
+def copy(id_):
+    """Your own editable copy of a shared trip."""
+    with db.connect() as con:
+        trip = con.execute("SELECT * FROM trips WHERE id = ?", (id_,)).fetchone()
+        new = db.insert(con, "trips", **{**trip, "id": None, "shared": 0, "start_date": None})
+        con.execute(
+            "INSERT INTO stops SELECT ?, place_id, day, position FROM stops WHERE trip_id = ?",
+            (new, id_),
+        )
+    return new
+
+
+def delete(id_):
+    with db.connect() as con:
+        con.execute("DELETE FROM trips WHERE id = ?", (id_,))
