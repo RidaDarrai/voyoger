@@ -1,12 +1,16 @@
 """One HTTP client for the open map and photo services."""
 
+import os
 import time
 
 import httpx
 
-# OpenStreetMap and Wikimedia ask every app to say who it is.
+# OpenStreetMap and Wikimedia ask every app to say who it is. Set USER_AGENT to
+# your own name and contact before giving the server to other people.
+AGENT = os.environ.get("USER_AGENT", "travel-places-app-dev/0.1")
+
 client = httpx.Client(
-    headers={"User-Agent": "voyoger/0.1 (open source trip planner)"},
+    headers={"User-Agent": AGENT},
     timeout=20,
     follow_redirects=True,
 )
