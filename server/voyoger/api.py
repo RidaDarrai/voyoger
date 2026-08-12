@@ -88,3 +88,22 @@ def change_place(id_: int, change: PlaceChange):
     with db.connect() as con:
         db.update(con, "places", id_, **change.model_dump(exclude_none=True))
     return places.get(id_)
+
+
+@app.get("/search/destinations")
+def search_destinations(q: Annotated[str, Query(min_length=2, max_length=100)]):
+    ours = places.everything_saved()
+    return [
+        {**d, "saved": sum(p["city"] == d["name"] and p["country"] == d["country"] for p in ours)}
+        for d in geocode.destinations(q)
+    ]
+
+
+@app.get("/search/places")
+def search_places(
+    q: Annotated[str, Query(min_length=2, max_length=200)],
+    lat: float | None = None,
+    lng: float | None = None,
+):
+    near = None if lat is None or lng is None else (lat, lng)
+    return places.search(q, near)
