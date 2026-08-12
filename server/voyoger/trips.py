@@ -42,3 +42,48 @@ def create(city, country, lat, lng, days, start_date=None, chosen=(), use_saved=
                         start_date=start_date)
         _write(con, id_, [[p["id"] for p in day] for day in planned])
     return id_
+
+
+def _route(stops):
+    """Real walking routes are kept, so a trip opens quickly the next time."""
+    points = [_at(p) for p in stops]
+    if len(points) < 2:
+        return {"legs": [], "line": []}
+    path = str(points)
+    with db.connect() as con:
+        known = con.execute("SELECT route FROM routes WHERE path = ?", (path,)).fetchone()
+    if known:
+        return known["route"]
+    found = walk.route(points)
+    if found.pop("exact"):
+        with db.connect() as con:
+            db.insert(con, "routes", path=path, route=found)
+    return found
+
+
+def get(id_):
+    with db.connect() as con:
+        trip = con.execute("SELECT * FROM trips WHERE id = ?", (id_,)).fetchone()
+        rows = _rows(con, id_)
+    if not trip:
+        return None
+    days = []
+    for number in range(1, trip["days"] + 1):
+        stops = [places.show(r) for r in rows if r["day"] == number]
+        areas = Counter(p["area"] or p["city"] for p in stops if p["area"] or p["city"])
+        route = _route(stops)
+        days.append({
+            "day": number, "area": areas.most_common(1)[0][0] if areas else None,
+            "stops": stops, "walking": sum(route["legs"]), **route,
+        })
+    return {**trip, "days": days}
+
+
+def everything(shared=False):
+    with db.connect() as con:
+        return con.execute(
+            "SELECT trips.*, count(stops.place_id) AS stops FROM trips"
+            " LEFT JOIN stops ON trip_id = trips.id WHERE shared = ?"
+            " GROUP BY trips.id ORDER BY trips.id DESC",
+            (int(shared),),
+        ).fetchall()
