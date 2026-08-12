@@ -93,3 +93,12 @@ def match(listed, city, country):
     located = dedupe.merge([locate(p, city, country) for p in listed])
     with ThreadPoolExecutor(max_workers=3) as pool:
         return list(pool.map(places.with_photo, located))
+
+
+def recover():
+    """Imports that were running when the server stopped will not finish."""
+    with db.connect() as con:
+        con.execute(
+            "UPDATE videos SET status = 'failed', error = 'The server restarted. Try again.'"
+            " WHERE status NOT IN ('ready', 'failed')"
+        )
