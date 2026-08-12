@@ -76,3 +76,20 @@ def _candidate(place, url):
         "found": {"where": place.where, "second": place.second},
         "lat": None, "lng": None, "photos": [],
     }
+
+
+def locate(place, city, country):
+    """Put a candidate on the map. Without a match it stays in the list, marked unsure."""
+    for name in filter(None, (place.get("name_local"), place["name"])):
+        query = ", ".join(filter(None, (name, city, country)))
+        if results := geocode.places(query, limit=1):
+            spot = places.describe(results[0])
+            spot = {k: v for k, v in spot.items() if k not in ("name", "kind")}
+            return {**place, **spot}
+    return {**place, "city": city, "country": country, "sure": False}
+
+
+def match(listed, city, country):
+    located = dedupe.merge([locate(p, city, country) for p in listed])
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return list(pool.map(places.with_photo, located))
