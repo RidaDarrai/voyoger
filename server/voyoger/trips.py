@@ -87,3 +87,31 @@ def everything(shared=False):
             " GROUP BY trips.id ORDER BY trips.id DESC",
             (int(shared),),
         ).fetchall()
+
+
+def add_places(id_, new):
+    """Put each place on the day that is already closest to it."""
+    trip = get(id_)
+    days = [d["stops"] for d in trip["days"]]
+    here = {p["id"] for day in days for p in day}
+    for place in filter(None, map(places.get, new)):
+        if place["id"] in here:
+            continue
+        here.add(place["id"])
+        busy = [d for d in days if d]
+        near = min(busy, key=lambda d: distance_m(_at(place), centre(map(_at, d))), default=None)
+        free = next((d for d in days if not d), None)
+        far = near is None or distance_m(_at(place), centre(map(_at, near))) > 2500
+        (free if far and free is not None else near).append(place)
+    with db.connect() as con:
+        _write(con, id_, [[p["id"] for p in planner.order(d)] for d in days])
+
+
+def add_to_day(id_, place_id, day):
+    with db.connect() as con:
+        con.execute("DELETE FROM stops WHERE trip_id = ? AND place_id = ?", (id_, place_id))
+        con.execute(
+            "INSERT INTO stops SELECT ?, ?, ?, coalesce(max(position), -1) + 1 FROM stops"
+            " WHERE trip_id = ? AND day = ?",
+            (id_, place_id, day, id_, day),
+        )
