@@ -15,7 +15,7 @@ TIKTOK = re.compile(r"^/@[\w.-]+/(?:video|photo)/(\d+)/?$")
 def _parts(url):
     try:
         parts = urlsplit(url.strip())
-        parts.port  # raises on a malformed port
+        _ = parts.port  # raises on a malformed port
     except ValueError:
         return None
     if parts.scheme not in ("http", "https") or parts.username:
