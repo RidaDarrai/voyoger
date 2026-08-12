@@ -45,3 +45,46 @@ def found(thing):
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+class NewPlace(BaseModel):
+    name: Text
+    kind: Kind = "Landmark"
+    lat: Lat
+    lng: Lng
+    area: str | None = None
+    city: str | None = None
+    country: str | None = None
+    address: str | None = None
+    hours: str | None = None
+
+
+class PlaceChange(BaseModel):
+    saved: bool | None = None
+    liked: bool | None = None
+
+
+@app.get("/places")
+def saved_places():
+    return places.everything_saved()
+
+
+@app.post("/places", status_code=201)
+def add_place(place: NewPlace):
+    ready = places.with_photo(place.model_dump())
+    with db.connect() as con:
+        id_ = places.add(con, ready)
+    return places.get(id_)
+
+
+@app.get("/places/{id_}")
+def one_place(id_: int):
+    return found(places.get(id_))
+
+
+@app.patch("/places/{id_}")
+def change_place(id_: int, change: PlaceChange):
+    found(places.get(id_))
+    with db.connect() as con:
+        db.update(con, "places", id_, **change.model_dump(exclude_none=True))
+    return places.get(id_)
