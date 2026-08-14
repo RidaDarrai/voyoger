@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import db, geocode, importer, links, places, trips
+from . import db, demo, geocode, importer, links, places, trips
 from .extract import Kind
 
 HERE = Path(__file__).parent
@@ -19,6 +19,7 @@ HERE = Path(__file__).parent
 @asynccontextmanager
 async def lifespan(_):
     db.setup()
+    demo.share()
     importer.recover()
     yield
 
@@ -243,3 +244,15 @@ def copy_trip(id_: int):
 @app.delete("/trips/{id_}", status_code=204)
 def delete_trip(id_: int):
     trips.delete(id_)
+
+
+@app.get("/explore")
+def explore():
+    """Destinations to look at, and good places you haven't saved."""
+    with db.connect() as con:
+        rows = con.execute(
+            "SELECT places.* FROM places JOIN stops ON place_id = places.id"
+            " JOIN trips ON trips.id = trip_id"
+            " WHERE shared = 1 AND saved = 0 ORDER BY places.id LIMIT 6"
+        ).fetchall()
+    return {"destinations": demo.DESTINATIONS, "places": [places.show(r) for r in rows]}

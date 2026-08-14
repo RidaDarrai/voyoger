@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from voyoger import api, extract, geocode, importer, media, trips, walk
+from voyoger import api, demo, extract, geocode, importer, media, trips, walk
 from voyoger.extract import Found, FoundPlace
 
 SPOTS = {
@@ -146,3 +146,19 @@ def test_estimated_routes_are_not_kept(client, monkeypatch):
         trips.walk, "route", lambda _: {"legs": [42], "line": [[0, 0]], "exact": True}
     )
     assert client.get(f"/trips/{trip['id']}").json()["days"][0]["walking"] == 42
+
+
+def test_the_example_can_be_browsed_and_loaded(client):
+    assert client.get("/places").json() == [] and client.get("/trips").json() == []
+    shared = client.get("/trips", params={"shared": True}).json()
+    assert [t["stops"] for t in shared] == [11]
+    before = len(client.get("/explore").json()["places"])
+    demo.share()
+    demo.load()
+    assert len(client.get("/trips", params={"shared": True}).json()) == 1
+    assert len(client.get("/places").json()) == 4
+    assert len(client.get("/imports/latest").json()["places"]) == 4
+    explore = client.get("/explore").json()["places"]
+    assert before == 6 and not any(p["saved"] for p in explore)
+    photo = explore[0]["photos"][0]
+    assert client.get(photo["url"]).status_code == 200
