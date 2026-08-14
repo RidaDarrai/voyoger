@@ -70,3 +70,50 @@ export type TripRow = {
   stops: number;
 };
 export type Trip = Omit<TripRow, 'days' | 'stops'> & { days: Day[] };
+
+// While developing, the server runs on the same computer as Expo.
+const host = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost';
+const server = process.env.EXPO_PUBLIC_API_URL ?? `http://${host}:8000`;
+
+export const photoUrl = (photo: Photo) => (photo.url.startsWith('/') ? server + photo.url : photo.url);
+
+export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  let reply: Response;
+  try {
+    reply = await fetch(server + path, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("We can't reach the server. Check your connection and try again.");
+  }
+  if (reply.status === 204) return undefined as T;
+  const data = await reply.json().catch(() => null);
+  if (!reply.ok) {
+    throw new Error(typeof data?.detail === 'string' ? data.detail : 'Something went wrong. Try again.');
+  }
+  return data;
+}
+
+/** Loads a path every time its screen comes into view. */
+export function useLoad<T>(path: string) {
+  const [data, setData] = useState<T>();
+  const [error, setError] = useState<string>();
+  const reload = useCallback(() => {
+    let current = true;
+    api<T>(path).then(
+      (fresh) => {
+        if (!current) return;
+        setData(fresh);
+        setError(undefined);
+      },
+      (problem: Error) => current && setError(problem.message),
+    );
+    return () => {
+      current = false;
+    };
+  }, [path]);
+  useFocusEffect(reload);
+  return { data, setData, error, reload };
+}
