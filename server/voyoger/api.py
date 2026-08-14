@@ -107,3 +107,38 @@ def search_places(
 ):
     near = None if lat is None or lng is None else (lat, lng)
     return places.search(q, near)
+
+
+class NewImport(BaseModel):
+    text: Annotated[str, Field(max_length=5000)] = ""
+    caption: Annotated[str | None, Field(max_length=5000)] = None
+
+
+class Caption(BaseModel):
+    caption: Annotated[str, Field(min_length=1, max_length=5000)]
+
+
+@app.post("/imports", status_code=202)
+def start_import(new: NewImport):
+    url = links.find(new.text)
+    if not url and not new.caption:
+        raise HTTPException(422, "That isn't an Instagram or TikTok video link.")
+    return importer.get(importer.start(url, new.caption))
+
+
+@app.get("/imports/latest")
+def latest_import():
+    return importer.latest()
+
+
+@app.get("/imports/{id_}")
+def one_import(id_: int):
+    return found(importer.get(id_))
+
+
+@app.post("/imports/{id_}/caption", status_code=202)
+def paste_caption(id_: int, pasted: Caption):
+    if found(importer.get(id_))["status"] != "failed":
+        raise HTTPException(409, "This video is still being read.")
+    importer.retry(id_, pasted.caption)
+    return importer.get(id_)
