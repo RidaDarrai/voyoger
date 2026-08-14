@@ -1,0 +1,354 @@
+{
+ "destinations": [
+  {
+   "name": "Sintra",
+   "country": "Portugal",
+   "lat": 38.7979,
+   "lng": -9.3906,
+   "note": "23 km from Lisbon",
+   "photo": {
+    "url": "/photos/sintra.jpg",
+    "author": "Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sintra_Portugal_Pal%C3%A1cio_da_Pena-01.jpg"
+   }
+  },
+  {
+   "name": "Praia da Marinha",
+   "country": "Portugal",
+   "lat": 37.0899,
+   "lng": -8.4126,
+   "note": "192 km from Lisbon",
+   "photo": {
+    "url": "/photos/praia-da-marinha.jpg",
+    "author": "Luis Ascenso Photography",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marinha_beach_-_Algarve_%2816307543387%29.jpg"
+   }
+  },
+  {
+   "name": "Nazaré",
+   "country": "Portugal",
+   "lat": 39.6012,
+   "lng": -9.0701,
+   "note": "99 km from Lisbon",
+   "photo": {
+    "url": "/photos/nazare.jpg",
+    "author": "Alvesgaspar",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nazar%C3%A9_February_2013-1.jpg"
+   }
+  },
+  {
+   "name": "Porto",
+   "country": "Portugal",
+   "lat": 41.1496,
+   "lng": -8.611,
+   "note": "274 km from Lisbon",
+   "photo": {
+    "url": "/photos/porto.jpg",
+    "author": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cais_da_Ribeira_in_Porto_%281%29.jpg"
+   }
+  },
+  {
+   "name": "Óbidos",
+   "country": "Portugal",
+   "lat": 39.3606,
+   "lng": -9.1571,
+   "note": "72 km from Lisbon",
+   "photo": {
+    "url": "/photos/obidos.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Castillo_de_%C3%93bidos%2C_%C3%93bidos%2C_Portugal%2C_2021-09-09%2C_DD_34.jpg"
+   }
+  }
+ ],
+ "trip": {
+  "city": "Lisbon",
+  "country": "Portugal",
+  "lat": 38.7077507,
+  "lng": -9.1365919,
+  "days": [
+   [
+    {
+     "name": "Santa Luzia viewpoint",
+     "kind": "Viewpoint",
+     "area": "Alfama",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.711602,
+     "lng": -9.130512,
+     "address": "Largo de Santa Luzia",
+     "hours": "Open-air terrace, no set hours",
+     "price": "Free",
+     "about": "Tiled terrace with a wide view over the Alfama rooftops and the river.",
+     "photos": [
+      {
+       "url": "/photos/santa-luzia.jpg",
+       "author": "Hansfotos",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Miradouro_de_Santa_Luzia_em_Lisboa.jpg"
+      },
+      {
+       "url": "/photos/santa-luzia-pool.jpg",
+       "author": "Vitor Oliveira",
+       "license": "CC BY-SA 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Miradouro_de_Santa_Luzia_-_Lisboa_-_Portugal_%2847080976941%29.jpg"
+      }
+     ],
+     "found": {
+      "where": "caption",
+      "second": null
+     }
+    },
+    {
+     "name": "São Jorge Castle",
+     "kind": "Landmark",
+     "area": "Alfama",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.713346,
+     "lng": -9.133318,
+     "address": "Rua de Santa Cruz do Castelo",
+     "hours": "Every day, 9:00 to 18:00\nOpen until 21:00 from March to October",
+     "price": "€17 adult",
+     "about": "Hilltop castle above Alfama. Walk the walls for views over the whole city.",
+     "photos": [
+      {
+       "url": "/photos/sao-jorge-city.jpg",
+       "author": "Simon Burchell",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Castelo_de_S%C3%A3o_Jorge%2C_Lisboa_95.jpg"
+      },
+      {
+       "url": "/photos/sao-jorge.jpg",
+       "author": "Simon Burchell",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Castelo_de_S%C3%A3o_Jorge%2C_Lisboa_76.jpg"
+      },
+      {
+       "url": "/photos/sao-jorge-rooftops.jpg",
+       "author": "Simon Burchell",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Castelo_de_S%C3%A3o_Jorge%2C_Lisboa_09.jpg"
+      }
+     ],
+     "found": {
+      "where": "speech",
+      "second": 12
+     }
+    },
+    {
+     "name": "Lisbon Cathedral",
+     "kind": "Landmark",
+     "area": "Alfama",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.709624,
+     "lng": -9.13305,
+     "address": "Largo da Sé 1",
+     "hours": "Mon to Sat, 10:00 to 18:00\nClosed to visitors on Sundays",
+     "price": "About €7",
+     "about": "Fortress-like cathedral with twin towers and a rose window, with the tram running past the door.",
+     "photos": [
+      {
+       "url": "/photos/cathedral.jpg",
+       "author": "Diego Delso",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:West_facade_of_Lisbon_Cathedral_%28retouched%29.jpg"
+      }
+     ]
+    },
+    {
+     "name": "Fado Museum",
+     "kind": "Museum",
+     "area": "Alfama",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.711193,
+     "lng": -9.127351,
+     "address": "Largo do Chafariz de Dentro 1",
+     "hours": "Tue to Sun, 10:00 to 18:00\nLast entry 17:30",
+     "price": null,
+     "about": "The story of Lisbon's own music, told with recordings, guitars and posters.",
+     "photos": [
+      {
+       "url": "/photos/fado-museum.jpg",
+       "author": "Vitor Oliveira",
+       "license": "CC BY-SA 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Museu_do_Fado_-_Lisboa_-_Portugal_%2850791727031%29.jpg"
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "name": "Belém Tower",
+     "kind": "Landmark",
+     "area": "Belém",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.691739,
+     "lng": -9.215781,
+     "address": "Avenida Brasília",
+     "hours": "Tue to Sun, 9:30 to 17:30\nLast entry 17:00",
+     "price": "€15, timed entry",
+     "about": "Stone fortress at the river's edge. It reopened in May 2026 after restoration.",
+     "photos": [
+      {
+       "url": "/photos/belem-tower.jpg",
+       "author": "Alvesgaspar",
+       "license": "CC BY-SA 3.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg"
+      }
+     ]
+    },
+    {
+     "name": "Jerónimos Monastery",
+     "kind": "Landmark",
+     "area": "Belém",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.697327,
+     "lng": -9.20608,
+     "address": "Praça do Império",
+     "hours": "Tue to Sun, 9:30 to 17:30\nLast entry 17:00",
+     "price": "€18 cloister, church free",
+     "about": "Huge carved stone monastery with a famous two-storey cloister.",
+     "photos": [
+      {
+       "url": "/photos/jeronimos.jpg",
+       "author": "Vitor Oliveira",
+       "license": "CC BY 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Jeronimos-SouthFacade.jpg"
+      }
+     ]
+    },
+    {
+     "name": "Pastéis de Belém",
+     "kind": "Bakery",
+     "area": "Belém",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.697388,
+     "lng": -9.203214,
+     "address": "Rua de Belém 84 to 92",
+     "hours": "Every day, 8:00 to 21:00",
+     "price": null,
+     "about": "Warm custard tarts from the bakery that has made them since 1837.",
+     "photos": [
+      {
+       "url": "/photos/pasteis-de-belem.jpg",
+       "author": "Mon Œil",
+       "license": "CC BY 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Pasteis_de_Belem.jpg"
+      }
+     ],
+     "found": {
+      "where": "caption",
+      "second": null
+     }
+    },
+    {
+     "name": "MAAT",
+     "kind": "Museum",
+     "area": "Belém",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.696115,
+     "lng": -9.194597,
+     "address": "Avenida Brasília",
+     "hours": "Wed to Mon, 10:00 to 19:00\nClosed on Tuesdays",
+     "price": "About €16",
+     "about": "Low, curved riverside museum with a roof you can walk on.",
+     "photos": [
+      {
+       "url": "/photos/maat.jpg",
+       "author": "Kent Wang",
+       "license": "CC BY 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Exterior_of_Museu_de_Arte%2C_Arquitetura_e_Tecnologia_67.jpg"
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "name": "Time Out Market",
+     "kind": "Food hall",
+     "area": "Cais do Sodré",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.70663,
+     "lng": -9.145705,
+     "address": "Avenida 24 de Julho 49",
+     "hours": "Every day, 10:00 to 24:00",
+     "price": null,
+     "about": "Dozens of kitchens under one roof, with long shared tables.",
+     "photos": [
+      {
+       "url": "/photos/time-out-market.jpg",
+       "author": "Vitor Oliveira",
+       "license": "CC BY-SA 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Mercado_da_Ribeira_%28Time_Out_Market%29_-_Lisboa_-_Portugal_%2851018939231%29.jpg"
+      },
+      {
+       "url": "/photos/time-out-tables.jpg",
+       "author": "Vitor Oliveira",
+       "license": "CC BY-SA 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Mercado_da_Ribeira_%28Time_Out_Market%29_-_Lisboa_-_Portugal_%2825853697817%29.jpg"
+      }
+     ],
+     "found": {
+      "where": "screen",
+      "second": 19
+     }
+    },
+    {
+     "name": "Pink Street",
+     "kind": "Nightlife",
+     "area": "Cais do Sodré",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.707007,
+     "lng": -9.143412,
+     "address": "Rua Nova do Carvalho",
+     "hours": "Public street, no set hours",
+     "price": "Free",
+     "about": "Bright pink street full of bars. It gets going after dark.",
+     "photos": [
+      {
+       "url": "/photos/pink-street.jpg",
+       "author": "Pedro Ribeiro Simões",
+       "license": "CC BY 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Lisbon_Pink_Street_%2824429659302%29.jpg"
+      }
+     ]
+    },
+    {
+     "name": "Bica Funicular",
+     "kind": "Landmark",
+     "area": "Cais do Sodré",
+     "city": "Lisbon",
+     "country": "Portugal",
+     "lat": 38.708605,
+     "lng": -9.146911,
+     "address": "Rua da Bica de Duarte Belo",
+     "hours": "Tram suspended since September 2025\nStreet open, tram not running",
+     "price": null,
+     "about": "One of the steepest streets in town, and still worth the photo while the tram is stopped.",
+     "photos": [
+      {
+       "url": "/photos/bica.jpg",
+       "author": "Øyvind Holmstad",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Summer_2023_Lisbon_Lisboa_Bica_Street_09.jpg"
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}
