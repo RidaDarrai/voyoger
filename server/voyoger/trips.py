@@ -16,7 +16,7 @@ def _rows(con, trip_id):
     ).fetchall()
 
 
-def _write(con, trip_id, days):
+def write(con, trip_id, days):
     """Replace a trip's stops with lists of place ids, one per day."""
     con.execute("DELETE FROM stops WHERE trip_id = ?", (trip_id,))
     con.executemany(
@@ -40,7 +40,7 @@ def create(city, country, lat, lng, days, start_date=None, chosen=(), use_saved=
     with db.connect() as con:
         id_ = db.insert(con, "trips", city=city, country=country, lat=lat, lng=lng, days=days,
                         start_date=start_date)
-        _write(con, id_, [[p["id"] for p in day] for day in planned])
+        write(con, id_, [[p["id"] for p in day] for day in planned])
     return id_
 
 
@@ -104,7 +104,7 @@ def add_places(id_, new):
         far = near is None or distance_m(_at(place), centre(map(_at, near))) > 2500
         (free if far and free is not None else near).append(place)
     with db.connect() as con:
-        _write(con, id_, [[p["id"] for p in planner.order(d)] for d in days])
+        write(con, id_, [[p["id"] for p in planner.order(d)] for d in days])
 
 
 def add_to_day(id_, place_id, day):
@@ -126,7 +126,7 @@ def rearrange(id_, days):
         for day in kept:
             day[:] = [p for p in day if p not in seen]
             seen.update(day)
-        _write(con, id_, kept)
+        write(con, id_, kept)
         db.update(con, "trips", id_, days=len(days))
 
 
