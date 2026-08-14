@@ -172,3 +172,74 @@ def save_import(id_: int, choice: SaveImport):
     chosen += [p.model_dump() for p in choice.added]
     with db.connect() as con:
         return [places.add(con, p) for p in chosen]
+
+
+class NewTrip(BaseModel):
+    city: Text
+    country: str | None = None
+    lat: Lat
+    lng: Lng
+    days: Annotated[int, Field(ge=1, le=30)]
+    start_date: date | None = None
+    use_saved: bool = True
+    place_ids: list[int] = []
+
+
+class TripPlaces(BaseModel):
+    place_ids: list[int]
+    day: Annotated[int | None, Field(ge=1, le=30)] = None
+
+
+class TripEdit(BaseModel):
+    days: Annotated[list[list[int]], Field(min_length=1, max_length=30)]
+
+
+@app.get("/trips")
+def all_trips(shared: bool = False):
+    return trips.everything(shared)
+
+
+@app.post("/trips", status_code=201)
+def new_trip(new: NewTrip):
+    id_ = trips.create(
+        new.city, new.country, new.lat, new.lng, new.days,
+        new.start_date and new.start_date.isoformat(), new.place_ids, new.use_saved,
+    )
+    return trips.get(id_)
+
+
+@app.get("/trips/{id_}")
+def one_trip(id_: int):
+    return found(trips.get(id_))
+
+
+@app.post("/trips/{id_}/places")
+def add_to_trip(id_: int, new: TripPlaces):
+    trip = found(trips.get(id_))
+    if new.day is None:
+        trips.add_places(id_, new.place_ids)
+    elif new.day > len(trip["days"]):
+        raise HTTPException(422, "This trip doesn't have that day.")
+    else:
+        for place_id in new.place_ids:
+            found(places.get(place_id))
+            trips.add_to_day(id_, place_id, new.day)
+    return trips.get(id_)
+
+
+@app.put("/trips/{id_}/days")
+def edit_trip(id_: int, edit: TripEdit):
+    found(trips.get(id_))
+    trips.rearrange(id_, edit.days)
+    return trips.get(id_)
+
+
+@app.post("/trips/{id_}/copy", status_code=201)
+def copy_trip(id_: int):
+    found(trips.get(id_))
+    return trips.get(trips.copy(id_))
+
+
+@app.delete("/trips/{id_}", status_code=204)
+def delete_trip(id_: int):
+    trips.delete(id_)
