@@ -142,3 +142,33 @@ def paste_caption(id_: int, pasted: Caption):
         raise HTTPException(409, "This video is still being read.")
     importer.retry(id_, pasted.caption)
     return importer.get(id_)
+
+
+class Pick(BaseModel):
+    """A reviewed place: its position in the import, and the right match if it was fixed."""
+
+    index: Annotated[int, Field(ge=0)]
+    fixed: NewPlace | None = None
+
+
+class SaveImport(BaseModel):
+    picks: Annotated[list[Pick], Field(max_length=100)]
+    added: Annotated[list[NewPlace], Field(max_length=50)] = []
+
+
+@app.post("/imports/{id_}/save")
+def save_import(id_: int, choice: SaveImport):
+    listed = found(importer.get(id_))["places"]
+    chosen = []
+    for pick in choice.picks:
+        if pick.index >= len(listed):
+            raise HTTPException(422, "That place isn't in this video.")
+        place = listed[pick.index]
+        if pick.fixed:
+            place = {**place, **pick.fixed.model_dump(exclude_none=True)}
+        if place["lat"] is None:
+            raise HTTPException(422, f"{place['name']} needs a match on the map first.")
+        chosen.append(place)
+    chosen += [p.model_dump() for p in choice.added]
+    with db.connect() as con:
+        return [places.add(con, p) for p in chosen]
