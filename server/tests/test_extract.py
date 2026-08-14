@@ -1,4 +1,5 @@
 import pytest
+
 from voyoger import extract
 from voyoger.extract import Found, FoundPlace, backed_up, read_video
 

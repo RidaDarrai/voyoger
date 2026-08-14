@@ -1,4 +1,5 @@
 import pytest
+
 from voyoger.hours import readable
 
 

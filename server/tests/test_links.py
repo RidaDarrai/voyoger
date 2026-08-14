@@ -1,4 +1,5 @@
 import pytest
+
 from voyoger.links import canonical, find
 
 
