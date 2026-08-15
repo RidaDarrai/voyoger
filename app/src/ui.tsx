@@ -45,3 +45,81 @@ export function Title({ size = 26, tint = color.ink, style, ...rest }: Omit<TPro
     />
   );
 }
+
+type ButtonProps = {
+  label: string;
+  onPress: () => void;
+  icon?: LucideIcon;
+  outline?: boolean;
+  busy?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Button({ label, onPress, icon: Icon, outline, busy, disabled, style }: ButtonProps) {
+  const ink = outline ? color.ink : color.white;
+  return (
+    <Pressable
+      role="button"
+      aria-label={label}
+      aria-disabled={disabled || busy}
+      disabled={disabled || busy}
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          height: 54,
+          borderRadius: 27,
+          paddingHorizontal: 20,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          backgroundColor: outline ? color.white : pressed ? '#083F3B' : color.primary,
+          borderWidth: outline ? 1.5 : 0,
+          borderColor: color.ink,
+          opacity: disabled ? 0.45 : 1,
+        },
+        style,
+      ]}>
+      {busy ? <ActivityIndicator color={ink} /> : Icon && <Icon size={20} color={ink} />}
+      <T size={17} w={600} tint={ink}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+type RoundProps = {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  size?: number;
+  fill?: string;
+  ink?: string;
+  flat?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Round(props: RoundProps) {
+  const { icon: Icon, label, onPress, size = 48, fill = color.white, ink = color.ink, flat, style } = props;
+  return (
+    <Pressable
+      role="button"
+      aria-label={label}
+      onPress={onPress}
+      style={[
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: fill },
+        { alignItems: 'center', justifyContent: 'center' },
+        !flat && shadow.round,
+        style,
+      ]}>
+      <Icon size={22} color={ink} />
+    </Pressable>
+  );
+}
+
+export function Back() {
+  const router = useRouter();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  return <Round icon={ArrowLeft} label="Back" onPress={back} />;
+}
