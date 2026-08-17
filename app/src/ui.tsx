@@ -172,3 +172,27 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
     </Pressable>
   );
 }
+
+type NoticeProps = { title: string; text?: string; action?: string; onPress?: () => void };
+
+/** Empty and error states. */
+export function Notice({ title, text, action, onPress }: NoticeProps) {
+  return (
+    <View style={{ alignItems: 'center', padding: 28, gap: 8 }}>
+      <Title size={20} style={{ textAlign: 'center' }}>
+        {title}
+      </Title>
+      {text && (
+        <T tint={color.muted} style={{ textAlign: 'center' }}>
+          {text}
+        </T>
+      )}
+      {action && onPress && <Button label={action} onPress={onPress} style={{ marginTop: 10 }} />}
+    </View>
+  );
+}
+
+export function Loading({ error, retry }: { error?: string; retry: () => void }) {
+  if (error) return <Notice title="That didn't load" text={error} action="Try again" onPress={retry} />;
+  return <ActivityIndicator color={color.primary} style={{ padding: 40 }} />;
+}
