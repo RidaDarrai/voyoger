@@ -123,3 +123,52 @@ export function Back() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   return <Round icon={ArrowLeft} label="Back" onPress={back} />;
 }
+
+/** A place photo, or a quiet placeholder when there isn't one. */
+export function Picture({ photo, style, alt }: { photo?: Photo; style: StyleProp<ImageStyle>; alt?: string }) {
+  if (photo) return <Image source={{ uri: photoUrl(photo) }} alt={alt} style={style} />;
+  return (
+    <View
+      style={[
+        { backgroundColor: color.mint, alignItems: 'center', justifyContent: 'center' },
+        style as StyleProp<ViewStyle>,
+      ]}>
+      <ImageIcon size={22} color={color.primary} />
+    </View>
+  );
+}
+
+export function Sheet({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View
+      style={[
+        { backgroundColor: color.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 10 },
+        shadow.sheet,
+        style,
+      ]}>
+      <View
+        style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: color.grabber, alignSelf: 'center' }}
+      />
+      {children}
+    </View>
+  );
+}
+
+export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      role="button"
+      aria-label={label}
+      aria-selected={on}
+      onPress={onPress}
+      style={[
+        { height: 46, paddingHorizontal: 20, borderRadius: 23, justifyContent: 'center' },
+        { backgroundColor: on ? color.primary : color.white },
+        { boxShadow: '0 4px 12px rgba(20,60,70,0.12)' },
+      ]}>
+      <T w={600} tint={on ? color.white : color.ink}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
