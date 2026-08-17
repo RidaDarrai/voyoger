@@ -39,3 +39,31 @@ export function fit(points: LatLng[], width: number, height: number, pad: Paddin
   const shift = (pad.bottom - pad.top) / 2 / (TILE * 2 ** zoom);
   return { x: (left + right) / 2, y: (top + bottom) / 2 + shift, zoom };
 }
+
+function Tiles({ camera, width, height }: { camera: Camera; width: number; height: number }) {
+  const z = clamp(Math.round(camera.zoom) + DETAIL, 0, 19);
+  const count = 2 ** z;
+  const size = (TILE * 2 ** camera.zoom) / count;
+  const left = camera.x * count - width / 2 / size;
+  const top = camera.y * count - height / 2 / size;
+  const tiles = [];
+  for (let x = Math.floor(left); x < left + width / size; x++) {
+    for (let y = Math.max(0, Math.floor(top)); y < Math.min(count, top + height / size); y++) {
+      const column = ((x % count) + count) % count;
+      tiles.push(
+        <Image
+          key={`${z}/${x}/${y}`}
+          source={{ uri: `https://tile.openstreetmap.org/${z}/${column}/${y}.png`, headers }}
+          style={{
+            position: 'absolute',
+            left: Math.round((x - left) * size),
+            top: Math.round((y - top) * size),
+            width: Math.ceil(size) + 1,
+            height: Math.ceil(size) + 1,
+          }}
+        />,
+      );
+    }
+  }
+  return <>{tiles}</>;
+}
