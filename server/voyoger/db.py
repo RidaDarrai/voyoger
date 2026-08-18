@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS stops (
     PRIMARY KEY (trip_id, place_id)
 );
 CREATE TABLE IF NOT EXISTS routes (path TEXT PRIMARY KEY, route TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, home TEXT);
 """
 
 JSON_COLUMNS = {"photos", "found", "places", "route"}

@@ -162,3 +162,10 @@ def test_the_example_can_be_browsed_and_loaded(client):
     assert before == 6 and not any(p["saved"] for p in explore)
     photo = explore[0]["photos"][0]
     assert client.get(photo["url"]).status_code == 200
+
+
+def test_profile(client):
+    assert client.get("/profile").json() == {"name": "", "home": ""}
+    client.put("/profile", json={"name": "Alex", "home": "Lisbon"})
+    client.put("/profile", json={"name": "Sam", "home": "Porto"})
+    assert client.get("/profile").json() == {"name": "Sam", "home": "Porto"}

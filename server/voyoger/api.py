@@ -257,3 +257,22 @@ def explore():
             " WHERE shared = 1 AND saved = 0 ORDER BY places.id LIMIT 6"
         ).fetchall()
     return {"destinations": demo.DESTINATIONS, "places": [places.show(r) for r in rows]}
+
+
+class Profile(BaseModel):
+    name: Annotated[str, Field(max_length=60)] = ""
+    home: Annotated[str, Field(max_length=80)] = ""
+
+
+@app.get("/profile")
+def profile() -> Profile:
+    with db.connect() as con:
+        row = con.execute("SELECT name, home FROM profile").fetchone()
+    return Profile(**(row or {}))
+
+
+@app.put("/profile")
+def change_profile(new: Profile) -> Profile:
+    with db.connect() as con:
+        con.execute("INSERT OR REPLACE INTO profile VALUES (1, ?, ?)", (new.name, new.home))
+    return new
