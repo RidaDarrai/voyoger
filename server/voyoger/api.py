@@ -172,6 +172,7 @@ def save_import(id_: int, choice: SaveImport):
         chosen.append(place)
     chosen += [p.model_dump() for p in choice.added]
     with db.connect() as con:
+        db.update(con, "videos", id_, reviewed=1)
         return [places.add(con, p) for p in chosen]
 
 

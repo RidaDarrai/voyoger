@@ -28,7 +28,8 @@ def load():
         for place in listed:
             places.add(con, place)
         db.insert(con, "videos", status="ready", title="Four stops in Lisbon", city="Lisbon",
-                  country="Portugal", places=[{**p, "sure": True} for p in listed])
+                  country="Portugal", reviewed=1,
+                  places=[{**p, "sure": True} for p in listed])
     trips.copy(trips.everything(shared=True)[0]["id"])
 
 
