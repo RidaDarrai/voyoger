@@ -16,7 +16,8 @@ const MAX = 18;
 // Sharper tiles on dense screens
 const DETAIL = PixelRatio.get() > 1.5 ? 1 : 0;
 // OpenStreetMap asks native apps to name themselves; browsers do it on their own
-const headers = Platform.OS === 'web' ? undefined : { 'User-Agent': 'app.voyoger/1.0' };
+const agent = process.env.EXPO_PUBLIC_USER_AGENT ?? 'travel-places-app-dev/0.1';
+const headers = Platform.OS === 'web' ? undefined : { 'User-Agent': agent };
 
 /** Web Mercator, with the whole world between 0 and 1. */
 export function project({ lat, lng }: LatLng) {
