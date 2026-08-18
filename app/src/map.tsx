@@ -67,3 +67,129 @@ function Tiles({ camera, width, height }: { camera: Camera; width: number; heigh
   }
   return <>{tiles}</>;
 }
+
+type Finger = { x: number; y: number };
+
+function fingersOf({ nativeEvent }: GestureResponderEvent): Finger[] {
+  const touches = nativeEvent.touches?.length ? nativeEvent.touches : [nativeEvent];
+  return touches.slice(0, 2).map((t) => ({ x: t.pageX, y: t.pageY }));
+}
+
+const middle = (f: Finger[]) => ({
+  x: f.reduce((sum, p) => sum + p.x, 0) / f.length,
+  y: f.reduce((sum, p) => sum + p.y, 0) / f.length,
+});
+const spread = (f: Finger[]) => (f.length < 2 ? 1 : Math.max(1, Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y)));
+
+/** One finger moves the map, two also zoom it. */
+function drag(from: Camera, before: Finger[], after: Finger[]): Camera {
+  const zoom = clamp(from.zoom + Math.log2(spread(after) / spread(before)), MIN, MAX);
+  const scale = TILE * 2 ** zoom;
+  const [a, b] = [middle(before), middle(after)];
+  return { x: from.x - (b.x - a.x) / scale, y: clamp(from.y - (b.y - a.y) / scale, 0, 1), zoom };
+}
+
+type Props = {
+  points: LatLng[];
+  lines?: Line[];
+  markers?: Marker[];
+  pad: Padding;
+  /** Join markers that would overlap */
+  cluster?: boolean;
+};
+
+export function Map({ points, lines = [], markers = [], pad, cluster }: Props) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [moved, setMoved] = useState<{ key: string; camera: Camera }>();
+  const { width, height } = size;
+  // A new set of points moves the camera back to show them all
+  const key = JSON.stringify([points, width, height, pad]);
+  const home = useMemo(() => {
+    const [spots, w, h, padding] = JSON.parse(key) as [LatLng[], number, number, Padding];
+    return fit(spots.length ? spots : [{ lat: 30, lng: 0 }], w, h, padding);
+  }, [key]);
+  const camera = moved?.key === key ? moved.camera : home;
+
+  const latest = useRef({ camera, key });
+  latest.current = { camera, key };
+  const start = useRef<{ camera: Camera; fingers: Finger[] }>(undefined);
+
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dx, dy, numberActiveTouches }) =>
+        numberActiveTouches > 1 || Math.hypot(dx, dy) > 4,
+      onPanResponderGrant: (event) => {
+        start.current = { camera: latest.current.camera, fingers: fingersOf(event) };
+      },
+      onPanResponderMove: (event) => {
+        const fingers = fingersOf(event);
+        // Start over when a finger is added or lifted, otherwise the map jumps
+        if (!start.current || start.current.fingers.length !== fingers.length) {
+          start.current = { camera: latest.current.camera, fingers };
+          return;
+        }
+        const { camera: from, fingers: before } = start.current;
+        const now = latest.current.key;
+        setMoved({ key: now, camera: drag(from, before, fingers) });
+      },
+    }),
+  ).current;
+
+  const scale = TILE * 2 ** camera.zoom;
+  const place = (spot: LatLng) => {
+    const { x, y } = project(spot);
+    return { x: (x - camera.x) * scale + width / 2, y: (y - camera.y) * scale + height / 2 };
+  };
+  const placed: { marker: Marker; x: number; y: number; count: number }[] = [];
+  for (const marker of markers) {
+    const { x, y } = place(marker);
+    const near = cluster && placed.find((p) => Math.hypot(p.x - x, p.y - y) < marker.size * 0.8);
+    if (near) near.count++;
+    else placed.push({ marker, x, y, count: 1 });
+  }
+
+  return (
+    <View
+      {...pan.panHandlers}
+      onLayout={(event) => setSize(event.nativeEvent.layout)}
+      style={{ flex: 1, overflow: 'hidden', backgroundColor: '#E8EFEE' }}>
+      {width > 0 && (
+        <>
+          <Tiles camera={camera} width={width} height={height} />
+          <Svg width={width} height={height} style={{ position: 'absolute', pointerEvents: 'none' }}>
+            {lines.flatMap(({ points: path, color }, i) => {
+              const at = path.map(place).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+              const shared = { points: at, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+              return [
+                <Polyline key={`${i}-edge`} {...shared} stroke="#FFFFFF" strokeWidth={8} />,
+                <Polyline key={i} {...shared} stroke={color} strokeWidth={5} />,
+              ];
+            })}
+          </Svg>
+          {placed.map(({ marker, x, y, count }) => (
+            <View
+              key={marker.key}
+              style={{ position: 'absolute', left: x - marker.size / 2, top: y - marker.size / 2 }}>
+              {marker.render(count)}
+            </View>
+          ))}
+        </>
+      )}
+      <T
+        size={11}
+        role="link"
+        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}
+        style={{
+          position: 'absolute',
+          right: 8,
+          bottom: Math.max(8, pad.bottom - 28),
+          paddingHorizontal: 6,
+          borderRadius: 6,
+          overflow: 'hidden',
+          backgroundColor: 'rgba(255,255,255,0.88)',
+        }}>
+        © OpenStreetMap contributors
+      </T>
+    </View>
+  );
+}
