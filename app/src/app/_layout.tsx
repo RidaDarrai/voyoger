@@ -10,7 +10,9 @@ import { Poppins_700Bold } from '@expo-google-fonts/poppins';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
 
+import { IncomingShare } from '@/incoming-share';
 import { color } from '@/theme';
 
 export default function Layout() {
@@ -27,6 +29,7 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="auto" />
+      {Platform.OS === 'android' && <IncomingShare />}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }}>
         <Stack.Screen
           name="add"
