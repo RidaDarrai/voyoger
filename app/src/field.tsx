@@ -1,10 +1,10 @@
-import { useState, type Ref } from 'react';
+import { useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { color, font } from './theme';
 import { T } from './ui';
 
-type Props = TextInputProps & { label: string; hideLabel?: boolean; ref?: Ref<TextInput> };
+type Props = Omit<TextInputProps, 'ref'> & { label: string; hideLabel?: boolean };
 
 export function Field({ label, hideLabel, style, multiline, ...rest }: Props) {
   const [active, setActive] = useState(false);
