@@ -27,7 +27,16 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }}>
+        <Stack.Screen
+          name="add"
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: { backgroundColor: 'transparent' },
+          }}
+        />
+      </Stack>
     </>
   );
 }
