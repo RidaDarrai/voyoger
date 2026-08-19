@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { Compass, House, Luggage, User } from 'lucide-react-native';
 import type { ComponentProps } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
@@ -16,7 +16,8 @@ const tabs = {
 };
 type BarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-function Bar({ state, navigation }: BarProps) {
+function Bar({ state }: BarProps) {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const height = 80 + Math.max(useSafeAreaInsets().bottom, 12);
   return (
@@ -40,7 +41,7 @@ function Bar({ state, navigation }: BarProps) {
               role="tab"
               aria-label={label}
               aria-selected={on}
-              onPress={() => navigation.navigate(route.name)}
+              onPress={() => router.navigate(`/${route.name as keyof typeof tabs}`)}
               style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
               <Icon size={26} strokeWidth={1.8} color={ink} fill={on ? color.mint : 'none'} />
               <T size={14} w={on ? 700 : 500} tint={ink}>
