@@ -47,7 +47,7 @@ export default function Length() {
         lng,
         days: length,
         start_date: exact ? range.from : null,
-        use_saved: useSaved,
+        use_saved: useSaved && !chosen.length,
         place_ids: chosen,
       });
       router.dismissTo('/trips');
