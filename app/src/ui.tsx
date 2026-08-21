@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, ImageIcon, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, Check, ImageIcon, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -195,4 +195,17 @@ export function Notice({ title, text, action, onPress }: NoticeProps) {
 export function Loading({ error, retry }: { error?: string; retry: () => void }) {
   if (error) return <Notice title="That didn't load" text={error} action="Try again" onPress={retry} />;
   return <ActivityIndicator color={color.primary} style={{ padding: 40 }} />;
+}
+
+/** The box of a checkbox; its row handles the press. */
+export function Tick({ on }: { on: boolean }) {
+  return (
+    <View
+      style={[
+        { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+        { borderColor: on ? color.primary : color.idle, backgroundColor: on ? color.primary : color.white },
+      ]}>
+      {on && <Check size={16} strokeWidth={3} color={color.white} />}
+    </View>
+  );
 }
