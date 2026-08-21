@@ -2,9 +2,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Heart, Navigation, Play, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { directions, sharePlace } from './actions';
+import { directions, sharePlace, showError } from './actions';
 import { api, type Place } from './api';
 import { color } from './theme';
 import { Picture, Round, T, Title } from './ui';
@@ -22,7 +22,7 @@ export function PlaceCard({ place, onChange }: { place: Place; onChange: (place:
       onChange(await api<Place>(`/places/${place.id}`, 'PATCH', { liked: !place.liked }));
     } catch (problem) {
       onChange(place);
-      Alert.alert("That didn't save", (problem as Error).message);
+      showError(problem);
     }
   }
 

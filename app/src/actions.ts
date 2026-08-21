@@ -1,4 +1,4 @@
-import { Linking, Share } from 'react-native';
+import { Alert, Linking, Platform, Share } from 'react-native';
 
 import type { Found, Place } from './api';
 
@@ -22,3 +22,21 @@ export function evidence({ where, second }: Found) {
 }
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+/** React Native's Alert does nothing in browsers. */
+export function showError(problem: unknown) {
+  const { message } = problem as Error;
+  if (Platform.OS === 'web') window.alert(message);
+  else Alert.alert("That didn't work", message);
+}
+
+export function confirm(title: string, action: string, run: () => void) {
+  if (Platform.OS === 'web') {
+    if (window.confirm(title)) run();
+    return;
+  }
+  Alert.alert(title, undefined, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: action, style: 'destructive', onPress: run },
+  ]);
+}

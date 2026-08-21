@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
+import { showError } from '@/actions';
 import { api, useLoad, type Spot, type Video } from '@/api';
 import { Finding } from '@/finding';
 import { Review, type Choice } from '@/review';
@@ -31,9 +32,7 @@ export default function VideoScreen() {
       const spots = [...picks.map((p) => p.fixed ?? (video!.places[p.index] as Spot)), ...added];
       setSaved({ ids, spots });
     } catch (problem) {
-      const { message } = problem as Error;
-      if (Platform.OS === 'web') window.alert(message);
-      else Alert.alert("That didn't save", message);
+      showError(problem);
     }
   }
 
