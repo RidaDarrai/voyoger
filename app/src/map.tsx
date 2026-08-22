@@ -183,7 +183,7 @@ export function Map({ points, lines = [], markers = [], pad, cluster }: Props) {
         style={{
           position: 'absolute',
           right: 8,
-          bottom: Math.max(8, pad.bottom - 28),
+          bottom: Math.max(8, pad.bottom - 12),
           paddingHorizontal: 6,
           borderRadius: 6,
           overflow: 'hidden',
