@@ -17,7 +17,7 @@ export default function VideoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: video, setData, error, reload } = useLoad<Video>(`/imports/${id}`);
   const [saved, setSaved] = useState<Saved>();
-  const working = !!video && video.status !== 'ready' && video.status !== 'failed';
+  const working = !!video && !['ready', 'failed', 'unopened'].includes(video.status);
 
   useEffect(() => {
     if (!working) return;

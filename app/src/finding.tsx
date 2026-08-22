@@ -19,7 +19,6 @@ export function Finding({ video, onRetry }: Props) {
   const router = useRouter();
   const [caption, setCaption] = useState('');
   const [error, setError] = useState('');
-  const failed = video.status === 'failed';
   const now = order.indexOf(video.status);
   const located = video.places.filter((p) => p.lat !== null).length;
   const steps = [
@@ -34,13 +33,21 @@ export function Finding({ video, onRetry }: Props) {
   async function retry() {
     setError('');
     try {
-      onRetry(await api<Video>(`/imports/${video.id}/caption`, 'POST', { caption }));
+      onRetry(await api<Video>(`/imports/${video.id}/retry`, 'POST', caption.trim() ? { caption } : {}));
     } catch (problem) {
       setError((problem as Error).message);
     }
   }
 
-  if (failed) {
+  if (video.status === 'failed') {
+    return (
+      <Screen footer={<Button label="Try again" onPress={retry} />}>
+        <Title size={32}>That didn't work</Title>
+        <T role="alert">{error || video.error}</T>
+      </Screen>
+    );
+  }
+  if (video.status === 'unopened') {
     return (
       <Screen footer={<Button label="Find the places" disabled={!caption.trim()} onPress={retry} />}>
         <Title size={32}>We couldn't read this one</Title>

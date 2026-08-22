@@ -36,7 +36,7 @@ export type Candidate = Omit<Spot, 'lat' | 'lng'> & {
 };
 export type Video = {
   id: number;
-  status: 'caption' | 'watching' | 'matching' | 'ready' | 'failed';
+  status: 'caption' | 'watching' | 'matching' | 'ready' | 'failed' | 'unopened';
   error: string | null;
   city: string | null;
   country: string | null;

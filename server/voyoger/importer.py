@@ -31,14 +31,18 @@ def _save(id_, **values):
 def start(url, caption=None):
     """Queue a video and return its id. A pasted caption skips the download."""
     with db.connect() as con:
-        id_ = db.insert(con, "videos", url=url, status="caption")
+        id_ = db.insert(con, "videos", url=url, caption=caption, status="caption")
     worker.submit(_run, id_, url, caption)
     return id_
 
 
-def retry(id_, caption):
+def retry(id_, caption=None):
+    """Read a video again, from a pasted caption if there is one."""
+    if caption:
+        _save(id_, caption=caption)
     _save(id_, status="caption", error=None)
-    worker.submit(_run, id_, get(id_)["url"], caption)
+    video = get(id_)
+    worker.submit(_run, id_, video["url"], video["caption"])
 
 
 def _run(id_, url, caption):
@@ -48,7 +52,10 @@ def _run(id_, url, caption):
         _save(id_, status="matching", title=found.title, city=found.city,
               country=found.country, places=listed)
         _save(id_, status="ready", places=match(listed, found.city, found.country))
-    except (media.VideoError, extract.ExtractError) as error:
+    except media.VideoError as error:
+        # Only this one can be solved by pasting the caption
+        _save(id_, status="unopened", error=str(error))
+    except extract.ExtractError as error:
         _save(id_, status="failed", error=str(error))
     except Exception:
         log.exception("import %s failed", id_)
@@ -100,5 +107,5 @@ def recover():
     with db.connect() as con:
         con.execute(
             "UPDATE videos SET status = 'failed', error = 'The server restarted. Try again.'"
-            " WHERE status NOT IN ('ready', 'failed')"
+            " WHERE status NOT IN ('ready', 'failed', 'unopened')"
         )

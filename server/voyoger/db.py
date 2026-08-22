@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS places (
 );
 CREATE TABLE IF NOT EXISTS videos (
     id INTEGER PRIMARY KEY,
-    url TEXT, status TEXT NOT NULL, error TEXT, title TEXT,
+    url TEXT, caption TEXT, status TEXT NOT NULL, error TEXT, title TEXT,
     city TEXT, country TEXT,
     places TEXT NOT NULL DEFAULT '[]',
     reviewed INTEGER NOT NULL DEFAULT 0

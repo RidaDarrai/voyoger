@@ -74,10 +74,24 @@ def test_a_private_video_can_be_rescued_with_its_caption(client, monkeypatch):
     reply = Found(title="Lisbon", city=None, country=None, places=[mention("Castle")])
     monkeypatch.setattr(extract, "ask", lambda *_: reply)
     video = client.post("/imports", json={"text": "https://www.instagram.com/reel/AbC/"}).json()
-    assert (video["status"], video["error"]) == ("failed", "It may be private.")
-    video = client.post(f"/imports/{video['id']}/caption", json={"caption": "Castle"}).json()
+    assert (video["status"], video["error"]) == ("unopened", "It may be private.")
+    video = client.post(f"/imports/{video['id']}/retry", json={"caption": "Castle"}).json()
     assert (video["status"], video["error"]) == ("ready", None)
     assert video["places"][0]["video_url"] == "https://www.instagram.com/reel/AbC"
+
+
+def test_a_failed_import_can_run_again(client, monkeypatch):
+    def refuse(*_):
+        raise extract.ExtractError("The server can't reach Claude.")
+
+    monkeypatch.setattr(extract, "ask", refuse)
+    video = client.post("/imports", json={"caption": "Castle"}).json()
+    assert video["status"] == "failed"
+    reply = Found(title="Lisbon", city=None, country=None, places=[mention("Castle")])
+    monkeypatch.setattr(extract, "ask", lambda *_: reply)
+    retry = f"/imports/{video['id']}/retry"
+    assert client.post(retry, json={}).json()["places"][0]["sure"]
+    assert client.post(retry, json={}).status_code == 409
 
 
 def test_other_links_are_refused(client):

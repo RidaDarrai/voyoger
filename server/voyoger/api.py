@@ -115,8 +115,8 @@ class NewImport(BaseModel):
     caption: Annotated[str | None, Field(max_length=5000)] = None
 
 
-class Caption(BaseModel):
-    caption: Annotated[str, Field(min_length=1, max_length=5000)]
+class Retry(BaseModel):
+    caption: Annotated[str | None, Field(min_length=1, max_length=5000)] = None
 
 
 @app.post("/imports", status_code=202)
@@ -137,11 +137,11 @@ def one_import(id_: int):
     return found(importer.get(id_))
 
 
-@app.post("/imports/{id_}/caption", status_code=202)
-def paste_caption(id_: int, pasted: Caption):
-    if found(importer.get(id_))["status"] != "failed":
+@app.post("/imports/{id_}/retry", status_code=202)
+def retry_import(id_: int, again: Retry):
+    if found(importer.get(id_))["status"] not in ("failed", "unopened"):
         raise HTTPException(409, "This video is still being read.")
-    importer.retry(id_, pasted.caption)
+    importer.retry(id_, again.caption)
     return importer.get(id_)
 
 
