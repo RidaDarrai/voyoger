@@ -166,7 +166,7 @@ export default function TripScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0, borderBottomWidth: 1, borderColor: color.line }}
+          style={{ flexGrow: 0, flexShrink: 0, borderBottomWidth: 1, borderColor: color.line }}
           contentContainerStyle={{ paddingHorizontal: 12, flexGrow: 1 }}>
           {['Overview', ...trip.days.map((d) => `Day ${d.day}`)].map((label, i) => (
             <Pressable
