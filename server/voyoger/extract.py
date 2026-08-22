@@ -95,7 +95,7 @@ def ask(schema, system, content):
         raise ExtractError("The server can't reach Claude.") from error
     except (anthropic.APIStatusError, ValidationError) as error:
         raise ExtractError("Reading the video didn't work. Try again.") from error
-    except anthropic.AnthropicError as error:  # raised when no credentials are set
+    except (anthropic.AnthropicError, TypeError) as error:  # the SDK found no credentials
         raise ExtractError("The server isn't signed in to Claude yet.") from error
     if reply.stop_reason != "end_turn" or reply.parsed_output is None:
         raise ExtractError("Reading the video didn't work. Try again.")

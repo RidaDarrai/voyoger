@@ -37,9 +37,13 @@ def test_an_unbacked_place_is_kept_but_unsure(monkeypatch):
 
 
 def test_missing_sign_in_is_explained(monkeypatch):
-    def refuse(*_, **__):
-        raise extract.anthropic.AnthropicError("no credentials")
+    client = extract.anthropic.Anthropic
 
-    monkeypatch.setattr(extract.anthropic, "Anthropic", refuse)
+    def signed_out():
+        real = client(api_key="unused", base_url="http://localhost:1")
+        real.api_key = None
+        return real
+
+    monkeypatch.setattr(extract.anthropic, "Anthropic", signed_out)
     with pytest.raises(extract.ExtractError, match="isn't signed in"):
         extract.ask(Found, "", "")
