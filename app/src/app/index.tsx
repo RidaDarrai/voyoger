@@ -27,6 +27,9 @@ export default function Welcome() {
         style={{
           marginTop: height * 0.08,
           paddingHorizontal: 16,
+          // Room for the long tails of the y and g
+          paddingBottom: 24,
+          marginBottom: -24,
           fontFamily: font.script,
           fontSize: Math.min(128, width * 0.328),
           lineHeight: Math.min(154, width * 0.395),
