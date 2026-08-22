@@ -69,7 +69,7 @@ export type TripRow = {
   start_date: string | null;
   stops: number;
 };
-export type Trip = Omit<TripRow, 'days' | 'stops'> & { days: Day[] };
+export type Trip = Omit<TripRow, 'days' | 'stops'> & { days: Day[]; shared: number };
 
 // While developing, the server runs on the same computer as Expo.
 const host = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost';
