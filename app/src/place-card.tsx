@@ -72,26 +72,7 @@ export function PlaceCard({ place, onChange }: { place: Place; onChange: (place:
           />
         </Pressable>
       </View>
-      <View style={{ flex: 1, justifyContent: 'flex-end', padding: 16, gap: 10 }}>
-        {place.photos.length > 1 && (
-          <View style={{ alignSelf: 'flex-end', gap: 10 }}>
-            {place.photos.map((photo, i) => (
-              <Pressable
-                key={photo.url}
-                role="button"
-                aria-label={`Show photo ${i + 1}`}
-                onPress={() => setIndex(i)}
-                style={{
-                  borderWidth: 2.5,
-                  borderColor: i === index ? color.yellow : color.white,
-                  borderRadius: 14,
-                  overflow: 'hidden',
-                }}>
-                <Picture photo={photo} style={{ width: 45, height: 45 }} />
-              </Pressable>
-            ))}
-          </View>
-        )}
+      <View style={{ flex: 1, justifyContent: 'flex-end', padding: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
           <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}>
             <Pressable
@@ -113,19 +94,40 @@ export function PlaceCard({ place, onChange }: { place: Place; onChange: (place:
               </T>
             )}
           </View>
-          <Pressable
-            role="button"
-            aria-label={`See ${place.name}`}
-            onPress={() => router.push(`/place/${place.id}`)}
-            style={{
-              height: 46,
-              paddingHorizontal: 18,
-              borderRadius: 23,
-              justifyContent: 'center',
-              backgroundColor: color.white,
-            }}>
-            <T w={600}>See place</T>
-          </Pressable>
+          <View style={{ alignItems: 'flex-end', gap: 10 }}>
+          {place.photos.length > 1 && (
+            <View style={{ gap: 10 }}>
+              {place.photos.map((photo, i) => (
+                <Pressable
+                  key={photo.url}
+                  role="button"
+                  aria-label={`Show photo ${i + 1}`}
+                  onPress={() => setIndex(i)}
+                  style={{
+                    borderWidth: 2.5,
+                    borderColor: i === index ? color.yellow : color.white,
+                    borderRadius: 14,
+                    overflow: 'hidden',
+                  }}>
+                  <Picture photo={photo} style={{ width: 45, height: 45 }} />
+                </Pressable>
+              ))}
+            </View>
+          )}
+            <Pressable
+              role="button"
+              aria-label={`See ${place.name}`}
+              onPress={() => router.push(`/place/${place.id}`)}
+              style={{
+                height: 46,
+                paddingHorizontal: 18,
+                borderRadius: 23,
+                justifyContent: 'center',
+                backgroundColor: color.white,
+              }}>
+              <T w={600}>See place</T>
+            </Pressable>
+          </View>
         </View>
       </View>
     </View>
