@@ -34,7 +34,7 @@ export function Field({ label, hideLabel, style, multiline, ...rest }: Props) {
             fontSize: 17,
             color: color.ink,
             textAlignVertical: multiline ? 'top' : 'center',
-            outlineWidth: 0,
+            outlineColor: 'transparent', // browsers add their own ring
           },
           style,
         ]}
