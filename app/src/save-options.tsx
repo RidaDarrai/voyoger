@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { plural } from './actions';
 import { api, useLoad, type Trip, type TripRow } from './api';
+import { formatDate } from './dates';
 import { Map, type LatLng } from './map';
 import { color } from './theme';
 import { Button, Round, Sheet, T, Title } from './ui';
@@ -34,7 +35,7 @@ export function SaveOptions({ ids, spots, city, country, onClose }: Props) {
         id: `trip-${trip.id}`,
         icon: CalendarPlus,
         title: `${plural(trip.days, 'day')} in ${trip.city}`,
-        text: 'Added to the closest days',
+        text: `${trip.start_date ? `From ${formatDate(trip.start_date)}, added` : 'Added'} to the closest days`,
         action: `Add to ${plural(trip.days, 'day')} in ${trip.city}`,
         run: async () => {
           await api<Trip>(`/trips/${trip.id}/places`, 'POST', { place_ids: ids });
