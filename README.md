@@ -30,6 +30,10 @@ npm run web        # in a browser
 npm run android    # on a phone or emulator, needs Android Studio
 ```
 
+The Android build needs Java 17: set `JAVA_HOME` to a JDK 17 and `ANDROID_HOME` to your Android SDK.
+If Gradle stops with "Unable to establish loopback connection" on Windows, set `JAVA_TOOL_OPTIONS`
+to `-Djdk.net.unixdomain.tmpdir=C:/none`, a folder that doesn't exist, so that Java uses TCP.
+
 Sharing from Instagram and TikTok needs the `npm run android` build; Expo Go can't receive it.
 
 ## Settings
