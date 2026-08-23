@@ -22,14 +22,11 @@ function Bar({ state }: BarProps) {
   const height = 80 + Math.max(useSafeAreaInsets().bottom, 12);
   return (
     <View style={{ height, marginTop: -20 }}>
-      <Svg
-        width={width}
-        height={height}
-        viewBox={`0 0 390 ${height}`}
-        preserveAspectRatio="none"
-        style={{ position: 'absolute', filter: 'drop-shadow(0 -6px 14px rgba(20,60,70,0.16))' }}>
-        <Path d={`M0 ${height}V46C0 24 14 17 44 12Q195 -8 346 12C376 17 390 24 390 46V${height}Z`} fill="#FFFFFF" />
-      </Svg>
+      <View style={{ position: 'absolute', filter: 'drop-shadow(0 -6px 14px rgba(20,60,70,0.16))' }}>
+        <Svg width={width} height={height} viewBox={`0 0 390 ${height}`} preserveAspectRatio="none">
+          <Path d={`M0 ${height}V46C0 24 14 17 44 12Q195 -8 346 12C376 17 390 24 390 46V${height}Z`} fill="#FFFFFF" />
+        </Svg>
+      </View>
       <View style={{ flexDirection: 'row', paddingHorizontal: 14, paddingTop: 17 }}>
         {state.routes.map((route, i) => {
           const { label, icon: Icon } = tabs[route.name as keyof typeof tabs];
