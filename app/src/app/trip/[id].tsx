@@ -94,13 +94,13 @@ export default function TripScreen() {
           key: `day-${d.day}`,
           lat: d.stops.reduce((sum, p) => sum + p.lat, 0) / d.stops.length,
           lng: d.stops.reduce((sum, p) => sum + p.lng, 0) / d.stops.length,
-          size: 64,
+          size: 84,
           render: () => (
             <Pressable
               role="button"
               aria-label={`Show day ${d.day}`}
               onPress={() => setTab(d.day)}
-              style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ width: 84, height: 84, alignItems: 'center', justifyContent: 'center' }}>
               <View
                 style={{
                   paddingHorizontal: 12,
