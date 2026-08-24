@@ -1,11 +1,53 @@
+<img src="docs/mockups/wide.jpg" alt="voyoger: turn travel reels into a trip plan. Three phones show the home, explore and trip screens.">
+
 # voyoger
 
 Share a reel or TikTok, and voyoger finds the places in it, puts them on a real map and plans
 them into days you can walk.
 
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/review.jpg" alt="Review screen listing four places found in a video, one marked as unsure"><br><b>1. Check the places</b><br>Untick or fix anything that's wrong</td>
+<td align="center" width="25%"><img src="docs/screenshots/trip.jpg" alt="Trip overview with three days on a map of Lisbon"><br><b>2. Get a trip</b><br>Nearby places share a day</td>
+<td align="center" width="25%"><img src="docs/screenshots/day.jpg" alt="Day 1 with a walking route through Alfama"><br><b>3. Walk it</b><br>Real streets and walking times</td>
+<td align="center" width="25%"><img src="docs/screenshots/place.jpg" alt="São Jorge Castle with its opening hours, price and address"><br><b>4. Know before you go</b><br>Hours, prices and directions</td>
+</tr>
+</table>
+
+## More screens
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/welcome.jpg" alt="Welcome screen with the voyoger logo over a boat at sea"><br><b>Welcome</b></td>
+<td align="center" width="25%"><img src="docs/screenshots/home.jpg" alt="Home screen with saved places"><br><b>Home</b></td>
+<td align="center" width="25%"><img src="docs/screenshots/explore.jpg" alt="Explore screen with trending destinations"><br><b>Explore</b></td>
+<td align="center" width="25%"><img src="docs/screenshots/saved.jpg" alt="Saved places on a map"><br><b>Saved places</b></td>
+</tr>
+</table>
+
+These are screenshots of the browser version with the Lisbon example. The Android app uses the
+same screens.
+
+## Mockups
+
+The design voyoger was built from. The full-size images are in [`design/`](design).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/mockups/trio.jpg" alt="Three phones with the welcome, home and explore screens"></td>
+<td width="50%"><img src="docs/mockups/map.jpg" alt="Two phones with the trip overview and day 1 on a map"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/mockups/home.jpg" alt="A phone with the home screen in front of a cloudy sky"></td>
+<td width="50%"><img src="docs/mockups/flatlay.jpg" alt="Eight phones laid out on a yellow background"></td>
+</tr>
+</table>
+
+## What's inside
+
 - `app/` is the Android app, made with Expo and React Native. It also runs in a browser.
 - `server/` reads the videos and stores your places and trips, made with FastAPI and SQLite.
-- `design/` has the mockups.
+- `design/` has the full-size mockups, and `docs/` the images on this page.
 
 ## Run it
 
@@ -73,5 +115,5 @@ cd app && npx tsc --noEmit
 ## Credits
 
 Maps and place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-Photo credits are in the app under Profile, and in `app/assets/credits.json`. Code adapted from
+Photo credits, including those in the screenshots, are in the app under Profile, and in `app/assets/credits.json`. Code adapted from
 other projects is listed in `server/THIRD_PARTY.md`.
